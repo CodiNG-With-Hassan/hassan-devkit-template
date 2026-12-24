@@ -30,6 +30,7 @@ template/
 │   ├── web-ui/                   # Shared Angular UI (logo, theme and language switches, field errors)
 │   ├── shared-utils/             # Framework-agnostic helpers
 │   └── assets/                   # Shared static assets
+├── .devcontainer/                # Dev container: toolchain + Postgres, for work without a local setup
 ├── docker/                       # Docker Compose & dev Dockerfiles
 ├── docs/                         # ADRs, worktree guide, acceptance test cases
 ├── scripts/                      # Translation checks, pre-commit guards
@@ -57,6 +58,8 @@ layer — comes from the devkit, configured in the `hassan-devkit` block of the 
 - [Docker](https://docs.docker.com/get-docker/) and Docker Compose
 - [Node.js](https://nodejs.org/) 26+
 - [pnpm](https://pnpm.io/) 11
+
+With Docker only, use the [dev container](#dev-container).
 
 ## Getting Started
 
@@ -89,6 +92,34 @@ image tag and mounts fresh `node_modules` volumes automatically.
 
 Working on several tickets in parallel? Each one gets its own worktree and its own isolated dev
 stack — see [docs/WORKTREES.md](docs/WORKTREES.md).
+
+### Dev container
+
+Two setups run the workspace, for two situations:
+
+- **The dev stack** (`pnpm docker:dev:*`, above) is how a person runs the project on their own
+  machine: Node and pnpm on the host, each app in its own container, one stack per worktree.
+- **The dev container** (`.devcontainer/`) is a complete environment for a machine that has only
+  Docker, or for a headless agent session: one container with git and the Node and pnpm versions
+  the workspace declares, plus its own Postgres 17. The apps run as plain processes inside it.
+
+Open the folder in an editor that supports dev containers, or use the
+[CLI](https://github.com/devcontainers/cli):
+
+```bash
+devcontainer up --workspace-folder .
+devcontainer exec --workspace-folder . pnpm ci:check                # the same for pnpm affected
+devcontainer exec --workspace-folder . pnpm --filter api start:dev  # the API on port 3000
+devcontainer exec --workspace-folder . pnpm api:types               # in a second terminal
+```
+
+There is no Docker inside the container, so `docker:dev:*`, `worktree:*` and `db:*` are for the
+host only. Give the dev container a clone of its own: `node_modules` holds binaries for one
+operating system, and a git worktree's `.git` points at a path the container cannot see. Two
+clones whose folders have the same name would share one container; set a different
+`COMPOSE_PROJECT_NAME` for each. On every pull request `.github/workflows/devcontainer.yml` builds
+the dev container and, inside it, runs the checks, lints and builds every project, starts the API
+and regenerates the API contract.
 
 ### Task running (Nx)
 
@@ -130,9 +161,10 @@ pnpm exec nx run api:lint  # single project target
 
 This repository is maintained like a project: its own CI (`.github/workflows/ci.yml`, scaffolded
 by the devkit) runs the commit standard, format, lint and production builds on every pull
-request, and Renovate (`renovate.json`) bumps `@coding-with-hassan/*` and merges the bump by
-itself when that CI is green. A devkit release that breaks the template therefore shows up as a
-red Renovate pull request here. Tickets are this repository's GitHub issues, as `TPL-<n>`.
+request, and a second workflow runs the checks inside the [dev container](#dev-container).
+Renovate (`renovate.json`) bumps `@coding-with-hassan/*` and merges the bump by itself when CI is
+green. A devkit release that breaks the template therefore shows up as a red Renovate pull
+request here. Tickets are this repository's GitHub issues, as `TPL-<n>`.
 
 ## Backend Conventions
 

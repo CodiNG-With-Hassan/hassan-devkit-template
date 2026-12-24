@@ -24,9 +24,10 @@ committed OpenAPI spec (`libs/api-types/spec/openapi.json`):
 
 After any change to API DTOs, entities, or controller response decorators:
 
-1. Make sure the dev stack is running (the spec is fetched from this checkout's `API_SPEC_URL`,
+1. Make sure the dev stack is running; inside the dev container, start the API instead
+   (`pnpm --filter api start:dev`). (The spec is fetched from this checkout's `API_SPEC_URL`,
    `http://localhost:3000/api-json` on slot 0; the `@nestjs/swagger` CLI plugin only runs inside
-   `nest start`/`nest build`, so the spec cannot be produced by a side-build).
+   `nest start`/`nest build`, so the spec cannot be produced by a side-build.)
 2. Run `pnpm api:types` from the root (regenerates the spec, `api-types`, and `api-client`) and
    commit the regenerated files with the API change.
 

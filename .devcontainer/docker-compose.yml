@@ -1,0 +1,51 @@
+# The dev container's own services: a toolbox to work in and the Postgres it talks to.
+# Not the dev stack: people run that with `pnpm docker:dev:*` (docker/docker-compose.dev.yml).
+#
+# Service and volume names must not repeat the dev stack's (`db`, `pgdata`): the devcontainer
+# CLI reads COMPOSE_PROJECT_NAME from the root .env, so in a checkout that also runs the dev
+# stack both files share one compose project, and a second `db` would replace the first.
+services:
+  devcontainer:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    init: true
+    command: ['sleep', 'infinity']
+    environment:
+      DB_HOST: devcontainer-db
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: template
+      # Set here because a root .env may carry a worktree's offset ports; in the container the
+      # API always listens on 3000.
+      API_PROXY_TARGET: http://localhost:3000
+      API_SPEC_URL: http://localhost:3000/api-json
+      # The web-customer dev server, which its own server-side render fetches translations from.
+      SSR_SELF_ORIGIN: http://localhost:4200
+      # Otherwise `ng serve` listens on ::1 only, the render's fetch tries 127.0.0.1, and the page
+      # shows raw translation keys.
+      NODE_OPTIONS: --dns-result-order=ipv4first
+    volumes:
+      - ..:/workspace
+    depends_on:
+      devcontainer-db:
+        condition: service_healthy
+
+  devcontainer-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: template
+    healthcheck:
+      # Over TCP: the image's init phase answers on the unix socket before the server is up.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - devcontainer_pgdata:/var/lib/postgresql/data
+
+volumes:
+  devcontainer_pgdata:
