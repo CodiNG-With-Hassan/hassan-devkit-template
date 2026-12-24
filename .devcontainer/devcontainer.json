@@ -1,0 +1,9 @@
+{
+  "name": "template",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "devcontainer",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "forwardPorts": [3000, 4200, 4201],
+  "postCreateCommand": "pnpm install --frozen-lockfile"
+}
