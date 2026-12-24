@@ -12,6 +12,10 @@
     {
       "directory": "apps/web-customer",
       "changeProcessCWD": true
+    },
+    {
+      "directory": "apps/e2e",
+      "changeProcessCWD": true
     }
   ],
   "prettier.requireConfig": true,

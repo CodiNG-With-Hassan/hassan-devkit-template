@@ -33,6 +33,8 @@
     "format:check:spa": "nx run-many -t format:check -p \"web-*\"",
     "affected": "hassan-devkit ci:affected",
     "ci:check": "hassan-devkit ci:check",
+    "e2e": "pnpm --filter e2e e2e",
+    "verify": "pnpm ci:check && pnpm affected && pnpm e2e --forbid-only",
     "api:types": "nx run api-types:sync && nx run api-client:generate",
     "api:types:check": "nx run api-types:check && nx run api-client:check",
     "test-cases:generate": "hassan-devkit test-cases:generate",

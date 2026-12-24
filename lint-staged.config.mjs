@@ -9,7 +9,8 @@
 //   (the workspace scripts and the acceptance-case data under docs/testing; the workbooks next
 //   to the data files are gitignored artifacts and never staged);
 // - the source-shared libs without an ESLint config of their own (i18n, web-ui, shared-utils,
-//   theme), which their own `format:check` targets gate in CI.
+//   theme), which their own `format:check` targets gate in CI;
+// - the Playwright config, which sits outside the e2e suite's src.
 // So a quote-style change or trailing whitespace is fixed on commit instead of failing the CI job.
 import lintStaged from '@coding-with-hassan/devkit/lint-staged';
 
@@ -21,6 +22,10 @@ export default lintStaged({
     'scripts/**/*.mjs': [rootPrettier],
     'docs/testing/**/*.ts': [rootPrettier],
     'libs/i18n/src/**/*.{ts,json}': [rootPrettier],
+    'apps/e2e/*.ts': [
+      'pnpm -C apps/e2e exec prettier --write',
+      'pnpm -C apps/e2e exec eslint --fix --cache',
+    ],
     'libs/{web-ui,shared-utils,theme}/src/**/*.{ts,html,css}': [rootPrettier],
   },
 });
