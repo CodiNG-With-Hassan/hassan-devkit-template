@@ -1,0 +1,40 @@
+# Builds the dev container and runs the workspace's commands inside it. Nothing but the
+# devcontainer CLI is installed on the runner, so this is also the "clean machine" test.
+# Separate from ci.yml, which hassan-devkit owns (`ci:doctor` fails on any edit there).
+name: Dev container
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devcontainer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  devcontainer:
+    name: Checks inside the dev container
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Git's empty tree as the base: every file counts as changed, so every check, lint and
+      # build runs. A pull request that only touches the container would otherwise test nothing.
+      NX_BASE: 4b825dc642cb6eb9a060e54bf8d69288fbee4904
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install -g @devcontainers/cli@0.93.0
+      - name: Build and start the dev container, install dependencies (postCreateCommand)
+        run: devcontainer up --workspace-folder .
+      - name: Doctor, formatting and project checks
+        run: devcontainer exec --workspace-folder . --remote-env "NX_BASE=$NX_BASE" pnpm ci:check
+      - name: Lint & build
+        run: devcontainer exec --workspace-folder . --remote-env "NX_BASE=$NX_BASE" pnpm affected
+      - name: Start the API and regenerate the API contract
+        run: |
+          devcontainer exec --workspace-folder . pnpm --filter api start &
+          devcontainer exec --workspace-folder . curl --silent --show-error --fail --output /dev/null \
+            --retry 60 --retry-delay 2 --retry-all-errors http://localhost:3000/api/health
+          devcontainer exec --workspace-folder . pnpm api:types
