@@ -46,6 +46,10 @@ Project notes on top of the house rules (`pnpm docker:dev:up|down|logs`, managed
 - A new workspace package goes into the `COPY` list of every dev Dockerfile (`docker/Dockerfile.dev`,
   `docker/Dockerfile.customer.dev`, `docker/Dockerfile.admin.dev`); a source-shared lib a web app
   compiles also goes into the `pnpm install --filter` list of that app's Dockerfile.
+- **Inside the dev container** (`.devcontainer/`, where a headless session works) there is no Docker:
+  `docker:dev:*`, `worktree:*` and `db:*` do not apply, and ticket work happens on a branch in the
+  clone itself. Postgres is already running; start the API with `pnpm --filter api start:dev`
+  (port 3000).
 - There are no production images or deployment config: deployment is the project's own decision.
 
 ## Worktrees (parallel tickets)
