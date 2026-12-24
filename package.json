@@ -1,6 +1,7 @@
 {
   "name": "template-monorepo",
   "private": true,
+  "license": "MIT",
   "packageManager": "pnpm@11.25.0",
   "engines": {
     "node": ">=26"
