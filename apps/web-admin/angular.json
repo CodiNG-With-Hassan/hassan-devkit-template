@@ -64,6 +64,9 @@
               ],
               "outputHashing": "all"
             },
+            "e2e": {
+              "fileReplacements": []
+            },
             "development": {
               "optimization": false,
               "extractLicenses": false,
@@ -88,6 +91,9 @@
           "configurations": {
             "production": {
               "buildTarget": "web-admin:build:production"
+            },
+            "e2e": {
+              "buildTarget": "web-admin:build:production,e2e"
             },
             "development": {
               "buildTarget": "web-admin:build:development"

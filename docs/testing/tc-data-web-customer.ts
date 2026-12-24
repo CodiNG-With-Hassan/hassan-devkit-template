@@ -1,5 +1,5 @@
-// Acceptance test cases for web-customer, in English and Dutch — the quality gate of this
-// project (see .claude/CLAUDE.md). Every change to user-facing behaviour updates the cases here;
+// Acceptance test cases for web-customer, in English and Dutch: the wording a person reviews
+// (see .claude/CLAUDE.md; apps/e2e runs them). Every change to user-facing behaviour updates both;
 // regenerate the workbooks with `pnpm test-cases:generate` (they are gitignored artifacts —
 // commit this file only). One area per epic, case IDs `<AREA>-<nn>`; never reuse an area key.
 import { tc, type Area, type KnownIssue, type Readme } from '@coding-with-hassan/devkit/test-cases';
