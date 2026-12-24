@@ -1,5 +1,5 @@
-# Builds the dev container and runs the workspace's commands inside it. Nothing but the
-# devcontainer CLI is installed on the runner, so this is also the "clean machine" test.
+# Builds the dev container and runs the workspace's commands inside it. The runner gets only
+# Docker Compose and the devcontainer CLI, so this is also the "clean machine" test.
 # Separate from ci.yml, which hassan-devkit owns (`ci:doctor` fails on any edit there).
 name: Dev container
 
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   devcontainer:
-    name: Checks inside the dev container
+    name: Verify inside the dev container
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -25,13 +25,16 @@ jobs:
       NX_BASE: 4b825dc642cb6eb9a060e54bf8d69288fbee4904
     steps:
       - uses: actions/checkout@v5
+      # Older Compose with Buildx 0.37.2+ refuses the Dockerfile the CLI generates outside the
+      # build context (devcontainers/cli#1320). The runner image ships such a pair.
+      - uses: docker/setup-compose-action@v2
+        with:
+          version: v5.7.0
       - run: npm install -g @devcontainers/cli@0.93.0
       - name: Build and start the dev container, install dependencies (postCreateCommand)
         run: devcontainer up --workspace-folder .
-      - name: Doctor, formatting and project checks
-        run: devcontainer exec --workspace-folder . --remote-env "NX_BASE=$NX_BASE" pnpm ci:check
-      - name: Lint & build
-        run: devcontainer exec --workspace-folder . --remote-env "NX_BASE=$NX_BASE" pnpm affected
+      - name: Verify (checks, lint, production builds, e2e suite)
+        run: devcontainer exec --workspace-folder . --remote-env "NX_BASE=$NX_BASE" pnpm verify
       - name: Start the API and regenerate the API contract
         run: |
           devcontainer exec --workspace-folder . pnpm --filter api start &

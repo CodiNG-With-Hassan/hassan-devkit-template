@@ -3,7 +3,7 @@
   "extends": ["github>CodiNG-With-Hassan/hassan-devkit//packages/renovate-config/default"],
   "packageRules": [
     {
-      "description": "The template follows the devkit unattended: a devkit bump merges itself once CI (format, lint, production builds) is green.",
+      "description": "The template follows the devkit unattended: a devkit bump merges itself once CI (format, lint, production builds, e2e suite) is green.",
       "matchPackageNames": ["/^@coding-with-hassan//"],
       "automerge": true
     }
