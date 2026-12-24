@@ -152,3 +152,9 @@ red Renovate pull request here. Tickets are this repository's GitHub issues, as 
 
 Both web apps ship in English and Dutch. See `.claude/rules/i18n.md` for how a language is added
 and `libs/i18n/README.md` for how catalogs are shared and checked.
+
+## License
+
+The template is [MIT](LICENSE) licensed. A repository made from it is its owner's to relicense:
+replace `LICENSE` and the `license` fields in the root and `apps/api` `package.json` with the
+project's own terms.
