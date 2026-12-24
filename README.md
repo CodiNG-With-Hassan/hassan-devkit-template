@@ -21,7 +21,8 @@ template/
 ├── apps/
 │   ├── api/                      # Backend  (NestJS 11, error-code contract)
 │   ├── web-admin/                # Staff web app (Angular 22, PrimeNG, Tailwind)
-│   └── web-customer/             # Customer site (Angular 22, server-side rendered)
+│   ├── web-customer/             # Customer site (Angular 22, server-side rendered)
+│   └── e2e/                      # End-to-end suite (Playwright) over the three apps
 ├── libs/                         # Shared libraries (workspace:* packages, consumed as source)
 │   ├── api-types/                # Types generated from the API's OpenAPI spec
 │   ├── api-client/               # Angular repositories generated from the same spec
@@ -104,11 +105,13 @@ Two setups run the workspace, for two situations:
   the workspace declares, plus its own Postgres 17. The apps run as plain processes inside it.
 
 Open the folder in an editor that supports dev containers, or use the
-[CLI](https://github.com/devcontainers/cli):
+[CLI](https://github.com/devcontainers/cli). It needs Docker Compose 5.7 or later: with an older
+one, a recent Buildx [stops the build](https://github.com/devcontainers/cli/issues/1320) with
+"additional privileges requested".
 
 ```bash
 devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . pnpm ci:check                # the same for pnpm affected
+devcontainer exec --workspace-folder . pnpm verify                  # checks, lint, builds, e2e suite
 devcontainer exec --workspace-folder . pnpm --filter api start:dev  # the API on port 3000
 devcontainer exec --workspace-folder . pnpm api:types               # in a second terminal
 ```
@@ -118,8 +121,8 @@ host only. Give the dev container a clone of its own: `node_modules` holds binar
 operating system, and a git worktree's `.git` points at a path the container cannot see. Two
 clones whose folders have the same name would share one container; set a different
 `COMPOSE_PROJECT_NAME` for each. On every pull request `.github/workflows/devcontainer.yml` builds
-the dev container and, inside it, runs the checks, lints and builds every project, starts the API
-and regenerates the API contract.
+the dev container and, inside it, runs `pnpm verify` over every project, starts the API and
+regenerates the API contract.
 
 ### Task running (Nx)
 
@@ -131,13 +134,20 @@ pnpm lint                  # nx run-many -t lint
 pnpm format:check          # nx run-many -t format:check
 pnpm affected              # lint + build only what changed vs main (hassan-devkit ci:affected)
 pnpm ci:check              # what CI runs before lint+build: doctor, formatting, path-triggered checks
+pnpm e2e                   # the Playwright suite (pnpm e2e --project web-admin for one app)
+pnpm verify                # ci:check, affected and e2e: exit code 0 means the product works
 pnpm api:types             # regenerate the OpenAPI spec, api-types and api-client from the running API
 pnpm exec nx run api:lint  # single project target
 ```
 
-> **Testing policy** — there is no unit-test gate: CI runs format, lint and production builds.
-> Correctness is asserted by the acceptance test cases in `docs/testing/` (English and Dutch, one
-> file per frontend). Every change to user-facing behaviour ships with its cases; regenerate the
+The e2e suite starts its own copy of the API and both web apps (the checkout's dev ports + 10000)
+against a database it drops and recreates on every run, `<DB_NAME>_e2e`. It uses the Postgres of the
+dev container, or of the dev stack on your own machine: run `pnpm docker:dev:up` first.
+
+> **Testing policy** — there is no unit-test gate: CI runs format, lint, production builds and the
+> e2e suite. What the product should do is worded in the acceptance test cases in `docs/testing/`
+> (English and Dutch, one file per frontend), which people review; the tests in `apps/e2e` check it
+> by machine. Every change to user-facing behaviour ships with both; regenerate the
 > workbooks with `pnpm test-cases:generate`. The `.xlsx` outputs are gitignored build artifacts —
 > commit only the data files together with the feature.
 
@@ -161,7 +171,7 @@ pnpm exec nx run api:lint  # single project target
 
 This repository is maintained like a project: its own CI (`.github/workflows/ci.yml`, scaffolded
 by the devkit) runs the commit standard, format, lint and production builds on every pull
-request, and a second workflow runs the checks inside the [dev container](#dev-container).
+request, and a second workflow runs `pnpm verify` inside the [dev container](#dev-container).
 Renovate (`renovate.json`) bumps `@coding-with-hassan/*` and merges the bump by itself when CI is
 green. A devkit release that breaks the template therefore shows up as a red Renovate pull
 request here. Tickets are this repository's GitHub issues, as `TPL-<n>`.

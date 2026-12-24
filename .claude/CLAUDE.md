@@ -13,7 +13,8 @@ house standards above — never edit them by hand.
 This is the starting point of a new project, not a product: every name in it is a placeholder
 (`template`, the ticket key `TPL`, the `tpl-i18n` package, the ports) that the project setup
 renames, and the two start pages exist only to prove the shell renders. Nx package-based pnpm
-workspace: apps live in `apps/` (`api`, `web-admin`, `web-customer`), shared libraries in `libs/`
+workspace: apps live in `apps/` (`api`, `web-admin`, `web-customer`, and the `e2e` suite that drives
+them), shared libraries in `libs/`
 (as `workspace:*` packages, consumed as source). One `pnpm install` at the root covers everything.
 `web-admin` is the staff (back-office) app, browser-only; `web-customer` is the customer site,
 server-side rendered. Both ship in English and Dutch. Decisions: `docs/adr/`; the domain glossary
@@ -31,6 +32,7 @@ and add a rule file (not a section here) for a new topic:
 | `shared-libs.md` | `libs/theme`, `libs/web-ui`, `libs/shared-utils`, `libs/assets`, web apps | brand theme, shared UI and assets, how source-shared libs are consumed |
 | `i18n.md` | `libs/i18n`, app catalogs, FE `src/`, the API language mirror | shared translations, the language list, parity checks |
 | `api-errors.md` | `apps/api/src`, `libs/i18n`, FE `src/`, `docs/testing` | the ADR 0002 error contract and rendering; adding a code is `/add-error-code` |
+| `e2e.md` | `apps/e2e`, `docs/testing` | how the e2e suite runs its own stack, how a test is written |
 | `api-contract.md` | `apps/api`, `libs/api-types`, `libs/api-client` | the generated OpenAPI spec and packages, `pnpm api:types` |
 
 ## Docker
@@ -49,7 +51,7 @@ Project notes on top of the house rules (`pnpm docker:dev:up|down|logs`, managed
 - **Inside the dev container** (`.devcontainer/`, where a headless session works) there is no Docker:
   `docker:dev:*`, `worktree:*` and `db:*` do not apply, and ticket work happens on a branch in the
   clone itself. Postgres is already running; start the API with `pnpm --filter api start:dev`
-  (port 3000).
+  (port 3000). `pnpm verify` runs there as is.
 - There are no production images or deployment config: deployment is the project's own decision.
 
 ## Worktrees (parallel tickets)
@@ -99,6 +101,7 @@ Each app owns its own Prettier and ESLint config. Always defer to the standards 
 | API (NestJS) | `apps/api/` | `.prettierrc` | `eslint.config.mjs` | `singleQuote`, `trailingComma: "all"`; constructing a Nest `HttpException` is banned (ADR 0002) |
 | Web Admin (Angular) | `apps/web-admin/` | `.prettierrc` | `eslint.config.js` (angular-eslint) | `printWidth: 100`, `singleQuote`, signal forms only |
 | Web Customer (Angular, SSR) | `apps/web-customer/` | `.prettierrc` | `eslint.config.js` (angular-eslint) | same as web-admin |
+| E2E suite (Playwright) | `apps/e2e/` | `.prettierrc` | `eslint.config.mjs` | the API presets; `lint` also type-checks; a floating promise is an error |
 
 Everything else uses the root `.prettierrc` (the same options as the SPA config, Angular parser
 for HTML included): the source-shared libs `libs/i18n`, `libs/web-ui`, `libs/shared-utils` and
@@ -124,16 +127,23 @@ Run from the monorepo root (all fan out through Nx with caching):
 - **The pre-commit hook never rewrites silently.** When `prettier --write` / `eslint --fix` changed
   the staged tree the commit is ABORTED and the rewritten files are listed: review them
   (`git diff --cached`), rebuild what they touch, then run the same `git commit` again.
-- **Pre-push parity** is the house rule (`pnpm ci:check` + `pnpm affected`). The
+- **Pre-push parity** is `pnpm verify`: the house rule's `pnpm ci:check` + `pnpm affected`, then the
+  e2e suite. The
   path-triggered gates here are `check-translations` and `api:types:check` (`ci.checks` in
   the root `package.json`), and the affected builds are PRODUCTION builds: the dev-server
   compile skips the bundle **budgets** in each app's `angular.json` (initial ≤ 1.2MB error /
   1MB warning), so a change can pass lint locally and still fail CI.
 
-## Testing policy: no unit tests
+## Testing policy: acceptance cases and e2e tests, no unit tests
 
-The house rule applies (no unit-test gate, acceptance cases are the gate, every user-facing
-change ships its cases). The workspace has no unit-test tooling at all — don't add any. For
+`pnpm verify` answers "does the product work" with its exit code: `ci:check`, `ci:affected`, then the
+Playwright suite in `apps/e2e` (`pnpm e2e` alone; outside the dev container it needs the dev stack's
+database up). CI runs it inside the dev container.
+
+**A change to user-facing behaviour adds or updates its e2e test in the same pull request, next to
+its acceptance cases.** The acceptance case is the wording a person reviews; the e2e test is what a
+machine runs. This extends the house rule, which otherwise applies: no unit-test gate, and the
+workspace has no unit-test tooling at all — don't add any. For
 day-to-day editing in VSCode, open `template.code-workspace` so each app becomes its own root and
 the correct formatter/linter resolves per file.
 
