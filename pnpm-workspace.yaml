@@ -22,3 +22,6 @@ allowBuilds:
   msgpackr-extract: true
   # Nx task runner (native binary postinstall)
   nx: true
+
+minimumReleaseAgeExclude:
+  - '@coding-with-hassan/devkit@1.9.0'

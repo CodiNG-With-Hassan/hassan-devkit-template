@@ -1,0 +1,7 @@
+{
+  "baseline": [{ "command": "pnpm verify" }],
+  "pointers": [
+    { "path": ".claude/CLAUDE.md", "note": "Standing rules of the repository" },
+    { "path": "docs/adr/", "note": "Decisions that hold until a later one replaces them" }
+  ]
+}

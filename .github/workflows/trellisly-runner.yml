@@ -1,0 +1,21 @@
+# Runs one ticket of this repository in its own GitHub Actions, when Trellisly asks for it.
+# Without Trellisly nothing ever starts it: see "With Trellisly" in the README.
+name: Trellisly runner
+
+on:
+  # Trellisly starts a run when a ticket of this repository can be taken.
+  repository_dispatch:
+    types: [trellisly-runner-start]
+  # To try the setup by hand, from the Actions tab.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ticket:
+    uses: Trellisly/trellisly/.github/workflows/runner.yml@v1
+    with:
+      trellisly-url: ${{ vars.TRELLISLY_URL }}
+    secrets:
+      TRELLISLY_TOKEN: ${{ secrets.TRELLISLY_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

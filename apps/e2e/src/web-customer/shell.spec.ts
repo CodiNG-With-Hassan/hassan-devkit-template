@@ -1,23 +1,28 @@
 import { expect, test } from '@playwright/test';
+import { homeCopy } from '../support/copy.ts';
+
+const english = homeCopy('web-customer', 'en');
+const dutch = homeCopy('web-customer', 'nl');
+/** Text as the server writes it in HTML: the name of a project may hold an ampersand. */
+const inHtml = (text: string) => text.replaceAll('&', '&amp;');
 
 test('SH-01 the start page arrives rendered and keeps the visitor’s choices', async ({
   page,
   request,
 }) => {
-  const introduction =
-    'The customer site of the template, rendered on the server.';
-
   // What the server sends, before any script runs.
   const source = await (await request.get('/')).text();
-  expect(source).toMatch(/<h1[^>]*>Template<\/h1>/);
-  expect(source).toContain(introduction);
+  expect(source).toContain(`>${inHtml(english.TITLE)}</h1>`);
+  expect(source).toContain(inHtml(english.INTRO));
 
   await page.goto('/');
   await expect(
     page.getByRole('link', { name: 'Go to the start page' }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Template');
-  await expect(page.getByText(introduction)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    english.TITLE,
+  );
+  await expect(page.getByText(english.INTRO)).toBeVisible();
   await expect(
     page.getByRole('switch', { name: 'Dark mode' }),
   ).not.toBeChecked();
@@ -31,13 +36,13 @@ test('SH-01 the start page arrives rendered and keeps the visitor’s choices', 
   await expect(
     page.getByRole('link', { name: 'Ga naar de startpagina' }),
   ).toBeVisible();
-  await expect(page.getByText('De klantensite van de template')).toBeVisible();
+  await expect(page.getByText(dutch.INTRO)).toBeVisible();
 
   await page.getByRole('switch', { name: 'Donkere modus' }).click();
   await expect(body).not.toHaveCSS('background-color', lightBackground);
 
   await page.reload();
-  await expect(page.getByText('De klantensite van de template')).toBeVisible();
+  await expect(page.getByText(dutch.INTRO)).toBeVisible();
   await expect(
     page.getByRole('switch', { name: 'Donkere modus' }),
   ).toBeChecked();

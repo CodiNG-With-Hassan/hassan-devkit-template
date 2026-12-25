@@ -129,10 +129,17 @@ Run from the monorepo root (all fan out through Nx with caching):
   (`git diff --cached`), rebuild what they touch, then run the same `git commit` again.
 - **Pre-push parity** is `pnpm verify`: the house rule's `pnpm ci:check` + `pnpm affected`, then the
   e2e suite. The
-  path-triggered gates here are `check-translations` and `api:types:check` (`ci.checks` in
-  the root `package.json`), and the affected builds are PRODUCTION builds: the dev-server
+  path-triggered gates here are `check-translations`, `api:types:check` and, on every change, the
+  check of the Trellisly manifest (`ci.checks` in the root `package.json`), and the affected builds are PRODUCTION builds: the dev-server
   compile skips the bundle **budgets** in each app's `angular.json` (initial ≤ 1.2MB error /
   1MB warning), so a change can pass lint locally and still fail CI.
+
+## Trellisly manifest
+
+`.trellisly.json` names the command that must pass on `main` and the paths every Trellisly agent
+reads (README, "With Trellisly"). Moving or removing one of those paths, or changing what
+`.github/workflows/devcontainer.yml` runs, changes the manifest in the same pull request:
+`scripts/check-trellisly-manifest.mjs` fails otherwise.
 
 ## Testing policy: acceptance cases and e2e tests, no unit tests
 
