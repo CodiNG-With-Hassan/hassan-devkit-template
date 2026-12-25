@@ -34,7 +34,8 @@ template/
 ├── .devcontainer/                # Dev container: toolchain + Postgres, for work without a local setup
 ├── docker/                       # Docker Compose & dev Dockerfiles
 ├── docs/                         # ADRs, worktree guide, acceptance test cases
-├── scripts/                      # Translation checks, pre-commit guards
+├── scripts/                      # Translation and manifest checks, pre-commit guards
+├── .trellisly.json               # Trellisly manifest: what must pass, what an agent must read
 ├── nx.json                       # Nx task caching / affected config
 ├── pnpm-workspace.yaml           # Workspace packages + build allowlist
 ├── .env.dist                     # Environment template
@@ -194,6 +195,28 @@ request here. Tickets are this repository's GitHub issues, as `TPL-<n>`.
 
 Both web apps ship in English and Dutch. See `.claude/rules/i18n.md` for how a language is added
 and `libs/i18n/README.md` for how catalogs are shared and checked.
+
+## With Trellisly
+
+Two files let the runners of Trellisly work this repository's tickets. A project that does not use
+Trellisly deletes both: nothing else needs them.
+
+- **`.trellisly.json`**, the manifest, says what describes the code. `baseline` holds the commands
+  that must pass on `main` before a runner takes a ticket: `pnpm verify`, in the
+  [dev container](#dev-container), which has the dependencies installed by then. `pointers` holds
+  the paths every agent reads first. Settings such as auto-merge are in Trellisly, never in this
+  file. `scripts/check-trellisly-manifest.mjs`, part of `pnpm ci:check`, fails when the manifest is
+  invalid or names a command that `.github/workflows/devcontainer.yml` does not run.
+- **`.github/workflows/trellisly-runner.yml`** runs one ticket in this repository's GitHub Actions
+  whenever Trellisly asks for it. Without Trellisly it never starts. Only runners in GitHub Actions
+  need it, and they need three values under Settings → Secrets and variables → Actions, in the
+  repository or its organization:
+
+| Name                | Kind     | Value                                                                  |
+| ------------------- | -------- | ---------------------------------------------------------------------- |
+| `TRELLISLY_URL`     | Variable | The address of Trellisly, without `/api`                               |
+| `TRELLISLY_TOKEN`   | Secret   | The access token Trellisly shows when the runner is registered         |
+| `ANTHROPIC_API_KEY` | Secret   | The Anthropic API key the sessions run on                              |
 
 ## License
 
