@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { homeCopy } from '../support/copy.ts';
+
+const english = homeCopy('web-admin', 'en');
+const dutch = homeCopy('web-admin', 'nl');
 
 test('SH-01 the start page opens with its shell and keeps the language and theme', async ({
   page,
@@ -8,8 +12,8 @@ test('SH-01 the start page opens with its shell and keeps the language and theme
   await expect(
     page.getByRole('link', { name: 'Go to the start page' }),
   ).toBeVisible();
-  await expect(heading).toHaveText('Template admin');
-  await expect(page.getByText('The staff app of the template.')).toBeVisible();
+  await expect(heading).toHaveText(english.TITLE);
+  await expect(page.getByText(english.INTRO)).toBeVisible();
   await expect(
     page.getByRole('switch', { name: 'Dark mode' }),
   ).not.toBeChecked();
@@ -23,16 +27,14 @@ test('SH-01 the start page opens with its shell and keeps the language and theme
   await expect(
     page.getByRole('link', { name: 'Ga naar de startpagina' }),
   ).toBeVisible();
-  await expect(heading).toHaveText('Template-beheer');
-  await expect(
-    page.getByText('De medewerkersapp van de template.'),
-  ).toBeVisible();
+  await expect(heading).toHaveText(dutch.TITLE);
+  await expect(page.getByText(dutch.INTRO)).toBeVisible();
 
   await page.getByRole('switch', { name: 'Donkere modus' }).click();
   await expect(body).not.toHaveCSS('background-color', lightBackground);
 
   await page.reload();
-  await expect(heading).toHaveText('Template-beheer');
+  await expect(heading).toHaveText(dutch.TITLE);
   await expect(
     page.getByRole('switch', { name: 'Donkere modus' }),
   ).toBeChecked();

@@ -26,6 +26,8 @@ Copy `src/web-admin/shell.spec.ts` or `src/web-customer/shell.spec.ts`.
 - Tests live in `src/<app>/<area>.spec.ts`. The title starts with the ID of the acceptance case it
   runs (`SH-01 …`), and the steps follow that case. API tests have no case and no ID.
 - Find elements the way a user does: `getByRole`, `getByLabel`, `getByText`, with the English copy.
+- Never write the project's name in a test: `project:rename` changes it in the app and not in the
+  test. Take such text from the app's catalog, as `homeCopy` (`src/support/copy.ts`) does.
 - Tests run in parallel against one database: each test creates the data it needs and never counts on
   another test's data or on an empty table.
 - Wait with `await expect(…)`, never with a fixed delay.
