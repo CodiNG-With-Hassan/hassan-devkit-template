@@ -129,7 +129,7 @@
     }
   },
   "devDependencies": {
-    "@coding-with-hassan/devkit": "^1.4.0",
+    "@coding-with-hassan/devkit": "^1.9.0",
     "@coding-with-hassan/renovate-config": "^0.2.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.4",

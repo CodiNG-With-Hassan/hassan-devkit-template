@@ -155,11 +155,11 @@ dev container, or of the dev stack on your own machine: run `pnpm docker:dev:up`
 
 1. **Use this template** on GitHub, then clone the new repository.
 2. `pnpm install && pnpm docker:dev:up` — the stack must come up before anything is renamed.
-3. Rename the placeholders: the project name (`template`, `Template`: package names, compose
-   project, database, image names, titles), the ticket key (`TPL`, and with it the `tpl-i18n`
-   package), the tracker in the `hassan-devkit` block (GitHub issues, or a Jira project) and the
-   host ports (`worktree.ports`, the compose fallbacks, `.env.dist`, the tables in this file and
-   in `docs/WORKTREES.md`).
+3. Rename the placeholders: `pnpm exec hassan-devkit project:rename --name "Field Notes"` rewrites
+   the project name, the ticket key, the `tpl-i18n` package and the host ports everywhere they
+   occur (`--dry-run` shows what it would change), and `pnpm exec hassan-devkit project:check`
+   exits 1 while one is left. Run `pnpm install` afterwards, and set the tracker in the
+   `hassan-devkit` block (GitHub issues, a Jira project, or Trellisly).
 4. Write the domain glossary (`CONTEXT.md`) and the project's first decisions (`docs/adr/`,
    continuing after the two house ADRs).
 5. Replace the placeholder brand: the preset in `libs/theme`, the logo in `libs/web-ui`, the

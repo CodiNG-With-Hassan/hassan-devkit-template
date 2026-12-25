@@ -9,8 +9,8 @@ importers:
   .:
     devDependencies:
       '@coding-with-hassan/devkit':
-        specifier: ^1.4.0
-        version: 1.4.0
+        specifier: ^1.9.0
+        version: 1.9.0
       '@coding-with-hassan/renovate-config':
         specifier: ^0.2.0
         version: 0.2.0
@@ -894,8 +894,8 @@ packages:
     resolution: {integrity: sha512-y7/yvZ2TPAnR9+jnc00klvNNLkJiXFFrQA/hlLCcxA9a2A4zQIOimyFQ9XfwYKiGD1fb5GY8vbKIIgO8d5Tb2A==}
     engines: {node: '>= 20.12.0'}
 
-  '@coding-with-hassan/devkit@1.4.0':
-    resolution: {integrity: sha512-Yx05HY00GWYJkKelIXwIh/QiYfuSchUuV5yc8VXQPU39pxtaBaxdIonMnSCVwS2YPGwf5fsocUIngjr8YRqSOQ==}
+  '@coding-with-hassan/devkit@1.9.0':
+    resolution: {integrity: sha512-oODjKPQrLyrtMzoUdDc8YMOs0tbuGw9GVkkvHg65msdRJGjId2MVBg9G5tA63+hHhw/oMwokrwaLIbvGBkfIcA==}
     engines: {node: '>=22.13'}
     hasBin: true
 
@@ -6668,7 +6668,7 @@ snapshots:
       fast-wrap-ansi: 0.2.0
       sisteransi: 1.0.5
 
-  '@coding-with-hassan/devkit@1.4.0':
+  '@coding-with-hassan/devkit@1.9.0':
     dependencies:
       cac: 6.7.14
       exceljs: 4.4.0
